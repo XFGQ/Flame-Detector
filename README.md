@@ -2,13 +2,13 @@
 
 A term project for the **AID403 – Internet of Things** course at the International University of Sarajevo.
 
-**Author:** Furkan Duman
+**Authors:** Furkan Duman, Ömer Faruk Yaşar
 
 ## Overview
 
-A KY-026 flame sensor mounted on a servo slowly sweeps a 70° field of view (55°–125°, centered at 90°). When a flame is detected, a buzzer sounds, an LED lights up, and the detection angle is recorded. The data will be shown live on a web dashboard.
+A KY-026 flame sensor mounted on a servo slowly sweeps a 70° field of view (55°–125°, centered at 90°). When a flame is detected, a buzzer sounds, an LED lights up, and the detection angle is recorded. The data will be shown live on a web dashboard, and a project website is also planned.
 
-> **Status:** Only the Raspberry Pi environment and GPIO setup are done so far. The servo sweep, flame detection logic, web dashboard and MQTT messaging are **planned** (see [Roadmap](#roadmap)).
+> **Status:** Only the Raspberry Pi environment and GPIO setup are done so far. The servo sweep, flame detection logic, web dashboard, project website and MQTT messaging are **planned** (see [Roadmap](#roadmap)).
 
 ## Hardware
 
@@ -92,6 +92,7 @@ A KY-026 flame sensor mounted on a servo slowly sweeps a 70° field of view (55�
 - [ ] Phase 1: Servo sweep (55°–125°) + flame detection + buzzer & LED alarm
 - [ ] Phase 2: Web dashboard (Flask) – live status, detection angle, event history (SQLite)
 - [ ] Phase 3: MQTT messaging between the device and the dashboard
+- [ ] Project website
 - [ ] Phase 4 (optional): Camera snapshot verification and Telegram notifications
 
 ## Expected Outcomes
