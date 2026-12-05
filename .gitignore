@@ -1,0 +1,23 @@
+# Python virtual environment
+venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# lgpio notification FIFOs
+.lgd-nfy*
+
+# Databases
+*.db
+*.sqlite3
+
+# Secrets
+.env
+
+# Editor
+.vscode/
+
+# Runtime output
+logs/
+snapshots/
