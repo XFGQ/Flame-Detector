@@ -37,14 +37,14 @@ def flame_detected():
 
 def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code.is_failure:
-        print(f"[MQTT] Bağlantı reddedildi: {reason_code}")
+        print(f"[MQTT] Connection refused: {reason_code}")
     else:
-        print(f"[MQTT] {HOST}:{PORT} adresine bağlandı")
+        print(f"[MQTT] Connected to {HOST}:{PORT}")
         client.publish(TOPIC_STATUS, "online", qos=1, retain=True)
 
 
 def on_disconnect(client, userdata, flags, reason_code, properties):
-    print(f"[MQTT] Bağlantı koptu: {reason_code}")
+    print(f"[MQTT] Disconnected: {reason_code}")
 
 
 def stop(*_):
@@ -76,7 +76,7 @@ def main():
             }
             client.publish(TOPIC_DATA, json.dumps(payload), qos=0)
             if flame != previous:
-                print(f"{payload['timestamp']}  {'ALEV VAR' if flame else 'alev yok'}")
+                print(f"{payload['timestamp']}  {'FLAME DETECTED' if flame else 'no flame'}")
                 previous = flame
             time.sleep(INTERVAL)
     finally:
@@ -86,7 +86,7 @@ def main():
         led.off()
         led.close()
         sensor.close()
-        print("Kapatıldı.")
+        print("Stopped.")
 
 
 if __name__ == "__main__":
