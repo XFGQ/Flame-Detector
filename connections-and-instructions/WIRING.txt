@@ -1,0 +1,102 @@
+SMART FLAME DETECTOR - KABLOLAMA REFERANSI
+AID403 Internet of Things projesi - Raspberry Pi 5
+==========================================================================
+
+GENEL BILGI
+- Pin numaralari FIZIKSEL pin numarasidir (1-40). Parantez icindekiler BCM GPIO numarasidir;
+  gpiozero kodunda BCM numarasi kullanilir (ornek: Pin 11 = GPIO17 -> kodda 17).
+- Pin 1 header'in USB/Ethernet portlarindan UZAK ucundadir. Ic sira tek (1,3,5..),
+  kart kenarindaki dis sira cift (2,4,6..) numaralidir.
+- Kablo tipi: F-F = disi-disi, M-F = erkek-disi (erkek uc breadboard'a / servo soketine,
+  disi uc Pi'ye).
+- Breadboard: ayni numarali sutundaki a-e delikleri birbirine baglidir.
+- Kablo renkleri jumper kablolarin rengidir; parcalarin kendi kablo renkleriyle ayni olmak zorunda degil.
+- GPIO icin her script basta pins.setup() cagirmalidir (Pi 5'te RPiGPIOFactory'ye duser).
+
+
+1) KY-026 ALEV SENSORU  (F-F kablolar, breadboard yok)
+--------------------------------------------------------------------------
+Sensor pini   Jumper rengi   Pi pini              Not
++  (VCC)      Kirmizi        Pin 1  (3.3V)        SADECE 3.3V, 5V'a baglanmaz
+G  (GND)      Kahverengi     Pin 6  (GND)
+D0            Sari           Pin 11 (GPIO17)      Dijital cikis
+A0            -              bos                  Pi'de analog giris yok
+
+Not: Test sonucu D0 ACTIVE-HIGH: alev yokken 0, alev varken 1.
+     Hassasiyet sensor uzerindeki mavi potansiyometre (W104, cok turlu) ile ayarlanir.
+     Fabrika ayarinda cok hassasti (alev yokken de 1 veriyordu); vida saat yonunun
+     tersine cevrilerek ikinci kirmizi LED (D0 LED) alev yokken sonecek sekilde ayarlandi.
+     Alev titrestigi icin D0 hizli 0/1 ziplar; kodda debounce / tutma suresi gerekir.
+
+
+2) SG90 SERVO  (M-F kablolar: erkek uc servo soketine, disi uc Pi'ye)
+--------------------------------------------------------------------------
+Servo kablosu       Jumper rengi   Pi pini              Not
+Kirmizi (+5V)       Siyah          Pin 2  (5V)
+Kahverengi (GND)    Gri            Pin 9  (GND)
+Turuncu (sinyal)    Turuncu        Pin 12 (GPIO18)      Donanimsal PWM destekli pin
+
+Tarama araligi: 55 - 125 derece (merkez 90, toplam 70 derece).
+SG90 icin darbe genisligi: min 0.0005 s, max 0.0024 s.
+Servo donerken Pi resetlenirse servo ayri 5V kaynaktan beslenmeli.
+
+
+3) LED + DIRENC  (breadboard, M-F kablolar)
+--------------------------------------------------------------------------
+Parca / kablo                 Breadboard     Pi pini
+LED uzun bacak (+)            e10            -
+LED kisa bacak (-)            e11            -
+LED direnci                   c6 - c10       -
+Kahverengi jumper             a6             Pin 15 (GPIO22)
+Mavi jumper                   a11            Pin 20 (GND)
+
+Akis: GPIO22 -> sutun 6 -> direnc -> sutun 10 -> LED (+) -> LED (-) -> sutun 11 -> GND
+
+
+4) BUZZER  (PASIF buzzer, 2 bacak: + / -, transistorsuz baglanti)
+--------------------------------------------------------------------------
+Buzzer pasiftir (altinda yesil devre karti var): tek basina DC ile otmez,
+PWM ile ton uretilmelidir (ornek: PWMOutputDevice, frequency=2500, value=0.5).
+
+Parca / kablo                 Breadboard     Pi pini
+Buzzer + bacak (ust yuzde +)  c23            -
+Buzzer - bacak                c20            -
+330 ohm direnc (tur-tur-kah)  a23 - a27      -
+Gri jumper                    a27            Pin 13 (GPIO27)
+Beyaz jumper                  a20            Pin 14 (GND)
+
+Akis: GPIO27 -> sutun 27 -> 330 ohm -> sutun 23 -> buzzer (+) -> buzzer (-) -> sutun 20 -> GND
+Bu baglantida 5V KABLOSU YOK. Pin 4 bos kalir. Transistor kullanilmiyor.
+Ses cok kisik olursa ileride NPN transistorlu devreye gecilecek.
+
+
+OZET TABLO (fiziksel pin sirasina gore)
+--------------------------------------------------------------------------
+Pin   Fonksiyon   Jumper       Tip   Nereye
+1     3.3V        Kirmizi      F-F   Sensor +
+2     5V          Siyah        M-F   Servo kirmizi
+4     5V          -            -     BOS (kullanilmiyor)
+6     GND         Kahverengi   F-F   Sensor G
+9     GND         Gri          M-F   Servo kahverengi
+11    GPIO17      Sari         F-F   Sensor D0
+12    GPIO18      Turuncu      M-F   Servo turuncu (sinyal)
+13    GPIO27      Gri          M-F   Breadboard a27 (330 ohm -> buzzer +)
+14    GND         Beyaz        M-F   Breadboard a20 (buzzer -)
+15    GPIO22      Kahverengi   M-F   Breadboard a6 (direnc -> LED +)
+20    GND         Mavi         M-F   Breadboard a11 (LED -)
+
+
+KODDA KULLANILACAK PINLER (BCM)
+--------------------------------------------------------------------------
+FLAME_SENSOR_PIN = 17
+SERVO_PIN        = 18
+BUZZER_PIN       = 27   (pasif, PWM)
+LED_PIN          = 22
+
+
+TEST DURUMU  (testler yapildikca guncellenecek)
+--------------------------------------------------------------------------
+[x] Sensor    - GPIO17, D0 alevde = 1 (active-high). W104 ayari sonrasi calisti.
+[x] LED       - GPIO22, 5x yak-sondur (0.5 sn) calisti.
+[x] Buzzer    - GPIO27 pasif, PWM 2500 Hz value=0.5 ile 5 bip calisti.
+[ ] Servo     -
