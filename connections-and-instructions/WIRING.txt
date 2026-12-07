@@ -99,4 +99,4 @@ TEST DURUMU  (testler yapildikca guncellenecek)
 [x] Sensor    - GPIO17, D0 alevde = 1 (active-high). W104 ayari sonrasi calisti.
 [x] LED       - GPIO22, 5x yak-sondur (0.5 sn) calisti.
 [x] Buzzer    - GPIO27 pasif, PWM 2500 Hz value=0.5 ile 5 bip calisti.
-[ ] Servo     -
+[x] Servo     - GPIO18, 55-125 sweep works.
