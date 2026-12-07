@@ -42,11 +42,11 @@ def set_alarm(on, angle):
     if on:
         buzzer.value = 0.5
         led.on()
-        print(f"{time.strftime('%H:%M:%S')}  ALEV ALGILANDI  aci: {angle}")
+        print(f"{time.strftime('%H:%M:%S')}  FLAME DETECTED  angle: {angle}")
     else:
         buzzer.value = 0
         led.off()
-        print(f"{time.strftime('%H:%M:%S')}  alarm bitti")
+        print(f"{time.strftime('%H:%M:%S')}  alarm cleared")
 
 
 def listen(duration, angle):
@@ -72,7 +72,7 @@ def sweep(start, end):
 
 
 def main():
-    print("Tarama basladi. Durdurmak icin Ctrl+C.")
+    print("Scan started. Press Ctrl+C to stop.")
     servo.angle = START_ANGLE
     listen(0.5, START_ANGLE)
     while True:
@@ -84,7 +84,7 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\nDurduruldu.")
+        print("\nStopped.")
     finally:
         buzzer.value = 0
         led.off()

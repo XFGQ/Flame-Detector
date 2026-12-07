@@ -1,7 +1,3 @@
-"""LED testi: GPIO22'deki LED'i 5 kez yakip sondurur (0.5 sn).
-
-Repo kokunden calistir:  python tests/test_led.py
-"""
 import os
 import sys
 
@@ -17,7 +13,7 @@ from gpiozero import LED
 
 LED_PIN = 22
 BLINKS = 5
-DELAY = 0.5  # saniye
+DELAY = 0.5
 
 
 def main():
@@ -26,12 +22,12 @@ def main():
     try:
         for i in range(1, BLINKS + 1):
             led.on()
-            print(f"{i}/{BLINKS}  LED YANIK")
+            print(f"{i}/{BLINKS}  LED ON")
             time.sleep(DELAY)
             led.off()
-            print(f"{i}/{BLINKS}  LED SONUK")
+            print(f"{i}/{BLINKS}  LED OFF")
             time.sleep(DELAY)
-        print("Bitti.")
+        print("Done.")
     finally:
         led.off()
         led.close()
