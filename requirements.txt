@@ -3,7 +3,5 @@
 #   sudo apt install python3-gpiozero python3-lgpio
 # and create the virtual environment with access to system packages:
 #   python3 -m venv --system-site-packages venv
-flask
-flask-socketio
 paho-mqtt
 python-dotenv
