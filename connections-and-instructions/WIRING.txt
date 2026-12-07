@@ -11,7 +11,11 @@ GENEL BILGI
   disi uc Pi'ye).
 - Breadboard: ayni numarali sutundaki a-e delikleri birbirine baglidir.
 - Kablo renkleri jumper kablolarin rengidir; parcalarin kendi kablo renkleriyle ayni olmak zorunda degil.
-- GPIO icin her script basta pins.setup() cagirmalidir (Pi 5'te RPiGPIOFactory'ye duser).
+- GPIO icin her script basta pins.setup() cagirir: once LGPIOFactory(chip=15) denenir,
+  acilamazsa RPiGPIOFactory'ye duser.
+- Baglantilar 'Flame Detector Kablolama Semasi-1.pdf' ile aynidir. Tek fark buzzer:
+  PDF'teki eski aktif buzzer modulu (KY-012, Pin 4 5V) KULLANILMIYOR. Gecerli baglanti
+  pasif buzzer + 330 ohm direnctir ('Buzzer Basit Baglanti.pdf' ve asagidaki bolum 4).
 
 
 1) KY-026 ALEV SENSORU  (F-F kablolar, breadboard yok)
@@ -26,7 +30,8 @@ Not: Test sonucu D0 ACTIVE-HIGH: alev yokken 0, alev varken 1.
      Hassasiyet sensor uzerindeki mavi potansiyometre (W104, cok turlu) ile ayarlanir.
      Fabrika ayarinda cok hassasti (alev yokken de 1 veriyordu); vida saat yonunun
      tersine cevrilerek ikinci kirmizi LED (D0 LED) alev yokken sonecek sekilde ayarlandi.
-     Alev titrestigi icin D0 hizli 0/1 ziplar; kodda debounce / tutma suresi gerekir.
+     Alev titrestigi icin D0 hizli 0/1 ziplar; main.py son algilamadan sonra alarmi
+     1 sn acik tutar (ALARM_HOLD = 1.0).
 
 
 2) SG90 SERVO  (M-F kablolar: erkek uc servo soketine, disi uc Pi'ye)
@@ -36,21 +41,24 @@ Kirmizi (+5V)       Siyah          Pin 2  (5V)
 Kahverengi (GND)    Gri            Pin 9  (GND)
 Turuncu (sinyal)    Turuncu        Pin 12 (GPIO18)      Donanimsal PWM destekli pin
 
-Tarama araligi: 55 - 125 derece (merkez 90, toplam 70 derece).
+Tarama araligi (main.py): 30 - 150 derece (merkez 90, toplam 120 derece),
+  her yon 1.2 sn, 3 derecelik adimlar.
+tests/test_servo.py: sabit konumlar + 55 - 125 derece yavas tarama.
+tests/test_servo_sweep.py: 30 - 150 derece, her yon 1 sn, 5 tekrar.
 SG90 icin darbe genisligi: min 0.0005 s, max 0.0024 s.
 Servo donerken Pi resetlenirse servo ayri 5V kaynaktan beslenmeli.
 
 
-3) LED + DIRENC  (breadboard, M-F kablolar)
+3) LED + 330 OHM DIRENC  (breadboard, M-F kablolar)
 --------------------------------------------------------------------------
 Parca / kablo                 Breadboard     Pi pini
 LED uzun bacak (+)            e10            -
 LED kisa bacak (-)            e11            -
-LED direnci                   c6 - c10       -
+330 ohm direnc (tur-tur-kah)  c6 - c10       -
 Kahverengi jumper             a6             Pin 15 (GPIO22)
 Mavi jumper                   a11            Pin 20 (GND)
 
-Akis: GPIO22 -> sutun 6 -> direnc -> sutun 10 -> LED (+) -> LED (-) -> sutun 11 -> GND
+Akis: GPIO22 -> sutun 6 -> 330 ohm -> sutun 10 -> LED (+) -> LED (-) -> sutun 11 -> GND
 
 
 4) BUZZER  (PASIF buzzer, 2 bacak: + / -, transistorsuz baglanti)
@@ -82,7 +90,7 @@ Pin   Fonksiyon   Jumper       Tip   Nereye
 12    GPIO18      Turuncu      M-F   Servo turuncu (sinyal)
 13    GPIO27      Gri          M-F   Breadboard a27 (330 ohm -> buzzer +)
 14    GND         Beyaz        M-F   Breadboard a20 (buzzer -)
-15    GPIO22      Kahverengi   M-F   Breadboard a6 (direnc -> LED +)
+15    GPIO22      Kahverengi   M-F   Breadboard a6 (330 ohm -> LED +)
 20    GND         Mavi         M-F   Breadboard a11 (LED -)
 
 
@@ -93,10 +101,14 @@ SERVO_PIN        = 18
 BUZZER_PIN       = 27   (pasif, PWM)
 LED_PIN          = 22
 
+main.py tum pinleri kullanir. mqtt_publisher.py sadece sensoru (17) ve LED'i (22)
+kullanir. Ayni pinleri kullandiklari icin ikisi ayni anda calistirilmamalidir (GPIO busy).
+
 
 TEST DURUMU  (testler yapildikca guncellenecek)
 --------------------------------------------------------------------------
 [x] Sensor    - GPIO17, D0 alevde = 1 (active-high). W104 ayari sonrasi calisti.
 [x] LED       - GPIO22, 5x yak-sondur (0.5 sn) calisti.
 [x] Buzzer    - GPIO27 pasif, PWM 2500 Hz value=0.5 ile 5 bip calisti.
-[ ] Servo     -
+[x] Servo     - GPIO18, test_servo.py 55-125 yavas tarama ve test_servo_sweep.py 30-150
+                hizli tarama calisti. main.py 30-150 tarama kullanir.

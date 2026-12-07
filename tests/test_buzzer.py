@@ -1,12 +1,3 @@
-"""Pasif buzzer testi: GPIO27'de PWM ile 5 kisa bip.
-
-Repo kokunden calistir:
-    python tests/test_buzzer.py              # 2500 Hz
-    python tests/test_buzzer.py 1500 3500    # verilen frekanslar sirayla
-    python tests/test_buzzer.py all          # 2500, 1500, 3500 sirayla
-
-Pasif buzzer DC ile otmez; PWM (value=0.5) ile ton uretilir.
-"""
 import os
 import sys
 
@@ -24,9 +15,9 @@ BUZZER_PIN = 27
 DEFAULT_FREQS = [2500]
 ALL_FREQS = [2500, 1500, 3500]
 BEEPS = 5
-ON_TIME = 0.2   # saniye
-OFF_TIME = 0.3  # saniye
-MAX_RUNTIME = 30  # saniye
+ON_TIME = 0.2
+OFF_TIME = 0.3
+MAX_RUNTIME = 30
 
 
 def parse_freqs(args):
@@ -43,14 +34,14 @@ def main():
     start = time.monotonic()
     for freq in freqs:
         if time.monotonic() - start > MAX_RUNTIME - BEEPS * (ON_TIME + OFF_TIME) - 1:
-            print("30 sn sinirina gelindi, durduruluyor.")
+            print("30 s limit reached, stopping.")
             break
         buzzer = PWMOutputDevice(BUZZER_PIN, frequency=freq, initial_value=0)
         try:
-            print(f"--- {freq} Hz: {BEEPS} bip ---")
+            print(f"--- {freq} Hz: {BEEPS} beeps ---")
             for i in range(1, BEEPS + 1):
                 buzzer.value = 0.5
-                print(f"{i}/{BEEPS}  BIP")
+                print(f"{i}/{BEEPS}  BEEP")
                 time.sleep(ON_TIME)
                 buzzer.value = 0
                 time.sleep(OFF_TIME)
@@ -58,7 +49,7 @@ def main():
             buzzer.value = 0
             buzzer.close()
         time.sleep(1.0)
-    print("Bitti.")
+    print("Done.")
 
 
 if __name__ == "__main__":

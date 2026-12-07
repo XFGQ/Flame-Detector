@@ -2,7 +2,6 @@ from gpiozero import Device
 
 
 def setup():
-    """Pi 5 için çalışan bir pin factory seçer ve adını döndürür."""
     try:
         from gpiozero.pins.lgpio import LGPIOFactory
         Device.pin_factory = LGPIOFactory(chip=15)

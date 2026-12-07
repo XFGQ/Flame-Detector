@@ -1,10 +1,3 @@
-"""SG90 servo testi: GPIO18.
-
-Repo kokunden calistir:  python tests/test_servo.py
-1) 90 -> 55 -> 125 -> 90 (her biri 1.5 sn)
-2) 55'ten 125'e ve geri, 1'er derecelik adimlarla yavas tarama
-Sonunda servo detach() edilir (sinyal kesilir).
-"""
 import os
 import sys
 
@@ -22,9 +15,8 @@ SERVO_PIN = 18
 MIN_ANGLE = 55
 MAX_ANGLE = 125
 CENTER = 90
-HOLD = 1.5        # saniye, sabit konumlarda bekleme
-STEP_DELAY = 0.08  # saniye, taramada her 1 derecelik adim
-# Sure: 4 x 1.5 = 6 sn + 2 x 70 x 0.08 = 11.2 sn -> toplam ~18 sn (< 30 sn)
+HOLD = 1.5
+STEP_DELAY = 0.08
 
 
 def main():
@@ -37,21 +29,21 @@ def main():
         max_pulse_width=0.0024,
     )
     try:
-        print("--- Sabit konumlar ---")
+        print("--- Fixed positions ---")
         for angle in (CENTER, MIN_ANGLE, MAX_ANGLE, CENTER):
             servo.angle = angle
-            print(f"Aci: {angle}")
+            print(f"Angle: {angle}")
             time.sleep(HOLD)
 
-        print(f"--- Yavas tarama {MIN_ANGLE} -> {MAX_ANGLE} -> {MIN_ANGLE} ---")
+        print(f"--- Slow sweep {MIN_ANGLE} -> {MAX_ANGLE} -> {MIN_ANGLE} ---")
         servo.angle = MIN_ANGLE
         time.sleep(0.5)
         for angle in list(range(MIN_ANGLE, MAX_ANGLE + 1)) + list(range(MAX_ANGLE - 1, MIN_ANGLE - 1, -1)):
             servo.angle = angle
             if angle % 10 == 5:
-                print(f"Aci: {angle}")
+                print(f"Angle: {angle}")
             time.sleep(STEP_DELAY)
-        print("Bitti.")
+        print("Done.")
     finally:
         servo.detach()
         servo.close()
