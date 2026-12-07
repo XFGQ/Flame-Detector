@@ -8,7 +8,7 @@ A Raspberry Pi 5 flame detector that scans with a servo-mounted KY-026 sensor, r
 
 The project has two independent programs that run on the Raspberry Pi:
 
-- **Servo scan + alarm (`main.py`):** the SG90 servo sweeps the KY-026 flame sensor back and forth between 30° and 150°. If the sensor sees a flame, the passive buzzer sounds (2500 Hz PWM) and the LED lights up. The terminal prints the servo angle where the flame was detected. The alarm stays on for 1 second after the last detection, which filters out the sensor's flicker.
+- **Servo scan + alarm (`main.py`):** the SG90 servo sweeps the KY-026 flame sensor back and forth between 30° and 150° (a 120° field centered at 90°, 1.2 s per direction in 3° steps). If the sensor sees a flame, the passive buzzer sounds (2500 Hz PWM) and the LED lights up. The terminal prints the servo angle where the flame was detected. The alarm stays on for 1 second after the last detection, which filters out the sensor's flicker.
 - **MQTT publisher (`mqtt_publisher.py`):** reads the flame sensor every 0.5 seconds and publishes each reading as JSON to a Mosquitto broker running on the Pi. The LED mirrors the sensor state. The program also publishes an `online`/`offline` status message, which the broker keeps (retained) and sends to new subscribers.
 
 On the laptop, a **Node-RED** flow subscribes to the sensor topic. A dashboard shows the readings on a live chart, along with a text status (`FLAME DETECTED` / `No flame`).
@@ -59,10 +59,13 @@ Debug sidebar with incoming payloads during a detection (`flame: 1`).
 - Official 27 W USB-C power supply
 - KY-026 flame sensor (only the digital output D0 is used; the Pi has no analog input)
 - SG90 micro servo
-- Passive buzzer (2 pins), connected through a 330 Ω series resistor
-- Red 5 mm LED with a 330 Ω resistor. The course parts list specifies 150 Ω; we used the resistor we had on hand.
+- Passive buzzer (2 pins)
+- Red 5 mm LED
+- 2 × 330 Ω resistors (one for the LED, one in series with the buzzer)
 - Breadboard
 - Jumper wires (female-female and male-female)
+
+> **Note on resistors:** The course parts list specifies a 150 Ω resistor for the LED. We did not have a 150 Ω resistor, so we used a 330 Ω one instead. The LED is slightly dimmer, and the current (about 4 mA) stays well within the safe limit for a GPIO pin. The passive buzzer is also connected through a 330 Ω series resistor.
 
 ## Wiring
 
@@ -89,7 +92,7 @@ Notes:
 Detailed wiring references (in Turkish):
 
 - [WIRING.txt](connections-and-instructions/WIRING.txt): pin table, breadboard positions, jumper colors and component test status
-- [Flame Detector Kablolama Semasi-1.pdf](connections-and-instructions/Flame%20Detector%20Kablolama%20Semasi-1.pdf): header orientation and per-component wiring diagram. Its buzzer section shows an earlier active buzzer module (KY-012). For the passive buzzer we actually use, follow the buzzer PDF below and `WIRING.txt`.
+- [Flame Detector Kablolama Semasi-1.pdf](connections-and-instructions/Flame%20Detector%20Kablolama%20Semasi-1.pdf): header orientation and per-component wiring diagram. All connections match the current setup except the buzzer: the PDF shows an earlier active buzzer module (KY-012) powered from pin 4, which is no longer used. The passive buzzer with the 330 Ω resistor described in the buzzer PDF below and in `WIRING.txt` replaces it.
 - [Buzzer Basit Baglanti.pdf](connections-and-instructions/Buzzer%20Basit%20Baglanti.pdf): breadboard layout for the passive buzzer with the 330 Ω resistor
 
 ## Software stack
