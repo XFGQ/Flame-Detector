@@ -13,6 +13,12 @@ The project has two independent programs that run on the Raspberry Pi:
 
 On the laptop, a **Node-RED** flow subscribes to the sensor topic. A dashboard shows the readings on a live chart, along with a text status (`FLAME DETECTED` / `No flame`).
 
+## Project report and demo
+
+- [Project report (PDF)](report/Fire-Detection-Project-Report.pdf)
+- [Demonstration video](report/media/flame-detection-demo.mp4): a burning match in front of the sensor turns on the LED and the buzzer
+- Setup photos: [overview 1](report/media/setup-overview-1.jpg), [overview 2](report/media/setup-overview-2.jpg), [overview 3](report/media/setup-overview-3.jpg), [sensor on servo](report/media/sensor-on-servo.jpg)
+
 ## Architecture
 
 ```mermaid
